@@ -1,0 +1,2 @@
+src/auth.ts(47,23): error TS2448: Block-scoped variable 'authenticateToken' used before its declaration.
+src/auth.ts(47,23): error TS2454: Variable 'authenticateToken' is used before being assigned.

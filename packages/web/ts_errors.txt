@@ -1,0 +1,2 @@
+src/App.tsx(10,15): error TS6133: 'storedToken' is declared but its value is never read.
+src/components/Editor.tsx(11,12): error TS6133: 'provider' is declared but its value is never read.

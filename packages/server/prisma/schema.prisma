@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  passwordHash String
+  name         String
+  avatarUrl    String?
+  settings     Json?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  notebooks    Notebook[]
+  notes        Note[]
+  tags         Tag[]
+  sessions     Session[]
+}
+
+model Notebook {
+  id        String     @id @default(uuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id])
+  name      String
+  parentId  String?
+  parent    Notebook?  @relation("NotebookToNotebook", fields: [parentId], references: [id])
+  children  Notebook[] @relation("NotebookToNotebook")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  deletedAt DateTime?
+  notes     Note[]
+}
+
+model Note {
+  id         String        @id @default(uuid())
+  userId     String
+  user       User          @relation(fields: [userId], references: [id])
+  notebookId String?
+  notebook   Notebook?     @relation(fields: [notebookId], references: [id])
+  title      String
+  content    Bytes?    
+  snippet    String?
+  wordCount  Int           @default(0)
+  isFavorite Boolean       @default(false)
+  trashedAt  DateTime?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  tags       Tag[]
+  versions   NoteVersion[]
+}
+
+model NoteVersion {
+  id        String   @id @default(uuid())
+  noteId    String
+  note      Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  snapshot  Bytes
+  createdAt DateTime @default(now())
+}
+
+model Tag {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  name      String
+  parentId  String?
+  parent    Tag?     @relation("TagToTag", fields: [parentId], references: [id])
+  children  Tag[]    @relation("TagToTag")
+  notes     Note[]
+}
+
+model Session {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  token      String   @unique
+  deviceInfo String?
+  lastUsed   DateTime @default(now())
+  createdAt  DateTime @default(now())
+}
